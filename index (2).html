@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <title>EduMate AI</title>
+  <link rel="manifest" href="./manifest.json" />
+  <style>
+    :root {
+      --bg: #070d19;
+      --panel: rgba(15, 23, 42, 0.88);
+      --panel-2: #162033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.16), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 76px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(7, 13, 25, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: 0.01em; }
+    .pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .pill.ok { color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    main { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+    }
+    .auth-wrap {
+      min-height: calc(100dvh - 150px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      padding: 24px 20px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(20, 31, 54, 0.96), rgba(11, 18, 34, 0.96));
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .auth-title { margin: 0 0 6px; font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+    .auth-sub { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 0.8rem; color: #cbd5e1; font-weight: 500; }
+    .auth-actions { display: grid; gap: 10px; margin-top: 6px; }
+    .auth-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 12px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    h2, h3 { margin: 0 0 10px; font-size: 1rem; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, textarea, select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101d;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button.secondary {
+      background: rgba(30, 41, 59, 0.92);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+    button.google-btn {
+      width: 100%;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    button.danger { background: var(--danger); color: #fff; }
+    .list { display: grid; gap: 8px; margin-top: 10px; }
+    .item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .err-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      font-size: 0.82rem;
+      word-break: break-word;
+    }
+    .hidden { display: none !important; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
+    .stat b { display: block; font-size: 1.2rem; color: var(--accent); }
+    nav.bottom {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(11, 18, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px;
+      gap: 4px;
+      z-index: 30;
+    }
+    nav.bottom button {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      border-radius: 10px;
+    }
+    nav.bottom button.active { background: var(--panel-2); color: var(--accent); }
+    .chat-box { display: grid; gap: 8px; max-height: 320px; overflow-y: auto; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 0.92rem; white-space: pre-wrap; }
+    .msg.user { background: #0c4a6e; margin-left: 18%; }
+    .msg.ai { background: var(--panel-2); border: 1px solid var(--border); margin-right: 12%; }
+    .toast {
+      position: fixed;
+      top: 64px;
+      right: 14px;
+      max-width: 90vw;
+      background: var(--panel-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      z-index: 50;
+    }
+  </style>
+
+  <script>
+    function showFatalError(msg) {
+      const box = document.getElementById("debugErr");
+      if (box) {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      }
+    }
+    window.addEventListener("error", (e) => {
+      showFatalError(`JS Error: ${e.message} (${e.filename || "inline"}:${e.lineno || 0})`);
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const r = e.reason;
+      showFatalError(`Promise Error: ${r?.code || ""} ${r?.message || r}`);
+    });
+  </script>
+</head>
+<body>
+  <header>
+    <div class="brand">EduMate AI</div>
+    <div class="row" style="align-items:center;">
+      <span id="syncBadge" class="pill">Local</span>
+      <button id="logoutBtn" class="secondary hidden" style="padding:6px 10px;font-size:0.8rem;" type="button">Logout</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main>
+    <section id="authSection" class="auth-wrap">
+      <div class="auth-card">
+        <div class="auth-badge">Cloud Sync Enabled</div>
+        <h2 class="auth-title">Welcome to EduMate AI</h2>
+        <p class="auth-sub">Sign in to keep your notes, flashcards, and study planner synced across devices.</p>
+
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" />
+        </div>
+
+        <div class="field">
+          <label for="authPass">Password</label>
+          <input id="authPass" type="password" autocomplete="current-password" placeholder="At least 6 characters" />
+        </div>
+
+        <div class="auth-actions">
+          <div class="auth-actions-row">
+            <button id="loginBtn" type="button">Login</button>
+            <button id="signupBtn" type="button" class="secondary">Sign Up</button>
+          </div>
+          <div class="divider">or</div>
+          <button id="googleBtn" type="button" class="google-btn">Continue with Google</button>
+        </div>
+
+        <div id="authStatus" class="muted" style="margin-top:14px;text-align:center;">Initializing Firebase...</div>
+        <div id="debugErr" class="err-box hidden"></div>
+      </div>
+    </section>
+
+    <section id="appSection" class="hidden">
+      <div id="tab-home" class="tab">
+        <div class="stats card">
+          <div class="stat"><span class="muted">Notes</span><b id="statNotes">0</b></div>
+          <div class="stat"><span class="muted">Flashcards</span><b id="statCards">0</b></div>
+          <div class="stat"><span class="muted">Focus Mins</span><b id="statFocus">0</b></div>
+        </div>
+
+        <div class="card">
+          <h3>AI Tutor (Gemini BYOK)</h3>
+          <div id="chatBox" class="chat-box"></div>
+          <div class="row">
+            <input id="aiPrompt" placeholder="Ask a study doubt..." />
+            <button id="askAiBtn" type="button">Ask</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button id="addFocusBtn" type="button" class="secondary">+15m Focus Log</button>
+            <button id="forceSyncBtn" type="button" class="secondary">Sync Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-notes" class="tab hidden">
+        <div class="card">
+          <h3>Notes</h3>
+          <input id="noteTitle" placeholder="Note title" style="margin-bottom:8px;" />
+          <textarea id="noteBody" placeholder="Write study notes..."></textarea>
+          <div class="row" style="margin-top:8px;">
+            <button id="saveNoteBtn" type="button">Save Note</button>
+          </div>
+          <div id="notesList" class="list"></div>
+        </div>
+      </div>
+
+      <div id="tab-study" class="tab hidden">
+        <div class="card">
+          <h3>Flashcards</h3>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="fcQ" placeholder="Front / Question" />
+            <input id="fcA" placeholder="Back / Answer" />
+          </div>
+          <button id="addFcBtn" type="button">Add Flashcard</button>
+          <div id="fcList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h3>Study Planner</h3>
+          <div class="row">
+            <input id="planTask" placeholder="Task (e.g. OS Deadlocks revision)" />
+            <button id="addPlanBtn" type="button">Add</button>
+          </div>
+          <div id="planList" class="list"></div>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="tab hidden">
+        <div class="card">
+          <h3>Gemini API Key &amp; Cloud Info</h3>
+          <p class="muted">Key browser-il maathram store aakum (fallback demo mode if empty).</p>
+          <input id="geminiKeyInput" type="password" placeholder="AIza..." style="margin-bottom:8px;" />
+          <div class="row">
+            <button id="saveKeyBtn" type="button">Save API Key</button>
+            <button id="exportJsonBtn" type="button" class="secondary">Export JSON</button>
+          </div>
+          <p id="userMeta" class="muted" style="margin-top:10px;"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button type="button" data-tab="home" class="active">Tutor</button>
+    <button type="button" data-tab="notes">Notes</button>
+    <button type="button" data-tab="study">Study</button>
+    <button type="button" data-tab="settings">Settings</button>
+  </nav>
+
+  <!-- SINGLE MODULE SCRIPT: Only edit firebaseConfig values below -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+   
+const firebaseConfig = {
+  apiKey: "AIzaSyDZElFTr31uKzxlAguYScTbBYOszq-ZLBk",
+  authDomain: "edu-mate-ai-45577.firebaseapp.com",
+  projectId: "edu-mate-ai-45577",
+  storageBucket: "edu-mate-ai-45577.firebasestorage.app",
+  messagingSenderId: "43052866467",
+  appId: "1:43052866467:web:09a83e77ab24288dd11816",
+  measurementId: "G-BJTTDVVMGT"
+};
+
+    const CACHE_KEY = "edumate_state_v1";
+    const defaultState = () => ({
+      notes: [],
+      flashcards: [],
+      planner: [],
+      quiz_hist: [],
+      focus_mins: 0,
+      gemini_key: "",
+      chat: [{ role: "ai", text: "Namaskaram! Ente koode padikkan ready aano?" }]
+    });
+
+    let state = loadLocalState();
+    let currentUser = null;
+    let saveTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function setAuthStatus(msg, isError = false) {
+      $("authStatus").textContent = msg;
+      const box = $("debugErr");
+      if (isError) {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function setSyncBadge(text, ok = false) {
+      const b = $("syncBadge");
+      b.textContent = text;
+      b.classList.toggle("ok", ok);
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function activateTab(tabName) {
+      document.querySelectorAll("nav.bottom button").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab").forEach((sec) => {
+        sec.classList.toggle("hidden", sec.id !== `tab-${tabName}`);
+      });
+    }
+
+    document.querySelectorAll("nav.bottom button").forEach((btn) => {
+      btn.onclick = () => activateTab(btn.dataset.tab);
+    });
+
+    if (firebaseConfig.apiKey.startsWith("YOUR_")) {
+      setAuthStatus("firebaseConfig-ile YOUR_API_KEY etc. maatti ningalude config iduka.", true);
+    }
+
+    const app =
+      globalThis.__edumateApp ||
+      (globalThis.__edumateApp = getApps().length ? getApp() : initializeApp(firebaseConfig));
+    const auth = globalThis.__edumateAuth || (globalThis.__edumateAuth = getAuth(app));
+    const db = globalThis.__edumateDb || (globalThis.__edumateDb = getFirestore(app));
+    const googleProvider =
+      globalThis.__edumateGoogle || (globalThis.__edumateGoogle = new GoogleAuthProvider());
+
+    async function pushCloudState(showMsg = false) {
+      saveLocalState();
+      if (!currentUser) {
+        setSyncBadge("Local Only");
+        return;
+      }
+      setSyncBadge("Syncing...");
+      try {
+        const { gemini_key, ...cloudPayload } = state;
+        await setDoc(
+          doc(db, "users", currentUser.uid, "appData", "state"),
+          { ...cloudPayload, updatedAt: Date.now() },
+          { merge: true }
+        );
+        setSyncBadge("Cloud Synced", true);
+        if (showMsg) showToast("Synced to Firestore");
+      } catch (err) {
+        console.error(err);
+        setSyncBadge("Sync Error");
+        if (showMsg) showToast("Cloud sync failed");
+      }
+    }
+
+    function scheduleSync() {
+      saveLocalState();
+      renderAll();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => pushCloudState(false), 600);
+    }
+
+    async function pullCloudState() {
+      if (!currentUser) return;
+      try {
+        const ref = doc(db, "users", currentUser.uid, "appData", "state");
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const data = snap.data();
+          const localKey = state.gemini_key;
+          state = { ...defaultState(), ...data, gemini_key: localKey || data.gemini_key || "" };
+          saveLocalState();
+          setSyncBadge("Cloud Synced", true);
+        } else {
+          await pushCloudState(false);
+        }
+      } catch (err) {
+        console.error(err);
+        setSyncBadge("Offline Cache");
+      }
+    }
+
+    function renderAll() {
+      $("statNotes").textContent = state.notes.length;
+      $("statCards").textContent = state.flashcards.length;
+      $("statFocus").textContent = state.focus_mins;
+      $("geminiKeyInput").value = state.gemini_key || "";
+
+      $("chatBox").innerHTML = state.chat
+        .map((m) => `<div class="msg ${m.role === "user" ? "user" : "ai"}">${escapeHtml(m.text)}</div>`)
+        .join("");
+      $("chatBox").scrollTop = $("chatBox").scrollHeight;
+
+      $("notesList").innerHTML = state.notes.length
+        ? state.notes.map((n, i) => `
+            <div class="item">
+              <div><strong>${escapeHtml(n.title)}</strong><div class="muted">${escapeHtml(n.body)}</div></div>
+              <button class="danger" data-del-note="${i}" type="button">✕</button>
+            </div>`).join("")
+        : `<div class="muted">No notes yet.</div>`;
+
+      $("fcList").innerHTML = state.flashcards.length
+        ? state.flashcards.map((c, i) => `
+            <div class="item">
+              <div><strong>Q:</strong> ${escapeHtml(c.q)}<div class="muted"><strong>A:</strong> ${escapeHtml(c.a)}</div></div>
+              <button class="danger" data-del-fc="${i}" type="button">✕</button>
+            </div>`).join("")
+        : `<div class="muted">No flashcards yet.</div>`;
+
+      $("planList").innerHTML = state.planner.length
+        ? state.planner.map((p, i) => `
+            <div class="item">
+              <label style="display:flex;gap:8px;align-items:center;cursor:pointer;">
+                <input type="checkbox" ${p.done ? "checked" : ""} data-plan="${i}" style="width:auto;" />
+                <span style="${p.done ? "text-decoration:line-through;opacity:0.65;" : ""}">${escapeHtml(p.task)}</span>
+              </label>
+              <button class="danger" data-del-plan="${i}" type="button">✕</button>
+            </div>`).join("")
+        : `<div class="muted">No tasks yet.</div>`;
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        $("authSection").classList.add("hidden");
+        $("appSection").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("userMeta").textContent = `Signed in as ${user.email || user.uid}`;
+        activateTab("home");
+        renderAll();
+        await pullCloudState();
+        renderAll();
+      } else {
+        $("authSection").classList.remove("hidden");
+        $("appSection").classList.add("hidden");
+        $("logoutBtn").classList.add("hidden");
+        setAuthStatus("Ready. Email/Password allengil Google Sign-In cheyyuka.");
+        setSyncBadge("Signed Out");
+      }
+    });
+
+    $("loginBtn").onclick = async () => {
+      const email = $("authEmail").value.trim();
+      const pass = $("authPass").value;
+      if (!email || !pass) return setAuthStatus("Email-um Password-um enter cheyyuka.", true);
+      setAuthStatus("Logging in...");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showToast("Logged in");
+      } catch (e) {
+        setAuthStatus(`${e.code || "auth"}: ${e.message}`, true);
+      }
+    };
+
+    $("signupBtn").onclick = async () => {
+      const email = $("authEmail").value.trim();
+      const pass = $("authPass").value;
+      if (!email || pass.length < 6) return setAuthStatus("Valid email & 6+ char password venam.", true);
+      setAuthStatus("Creating account...");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showToast("Account created");
+      } catch (e) {
+        setAuthStatus(`${e.code || "auth"}: ${e.message}`, true);
+      }
+    };
+
+    $("googleBtn").onclick = async () => {
+      setAuthStatus("Opening Google Sign-In...");
+      try {
+        await signInWithPopup(auth, googleProvider);
+        showToast("Google sign-in success");
+      } catch (e) {
+        if (e.code === "auth/popup-blocked") {
+          setAuthStatus("Popup blocked. Chrome-il popups allow cheythu veendum try cheyyuka.", true);
+          return;
+        }
+        setAuthStatus(`${e.code || "auth"}: ${e.message}`, true);
+      }
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await signOut(auth);
+      showToast("Logged out");
+    };
+
+    $("askAiBtn").onclick = async () => {
+      const prompt = $("aiPrompt").value.trim();
+      if (!prompt) return;
+      $("aiPrompt").value = "";
+      state.chat.push({ role: "user", text: prompt });
+      renderAll();
+
+      let reply = "";
+      if (state.gemini_key) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.gemini_key)}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          const data = await res.json();
+          reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "No response from Gemini.";
+        } catch {
+          reply = "Network error calling Gemini API.";
+        }
+      } else {
+        reply = `[Demo Mode] Add your Gemini API key in Settings for live answers. Topic: "${prompt}"`;
+      }
+      state.chat.push({ role: "ai", text: reply });
+      scheduleSync();
+    };
+
+    $("saveNoteBtn").onclick = () => {
+      const title = $("noteTitle").value.trim();
+      const body = $("noteBody").value.trim();
+      if (!title && !body) return;
+      state.notes.unshift({ title: title || "Untitled", body, at: Date.now() });
+      $("noteTitle").value = "";
+      $("noteBody").value = "";
+      scheduleSync();
+      showToast("Note saved");
+    };
+    $("notesList").onclick = (e) => {
+      const idx = e.target.dataset.delNote;
+      if (idx === undefined) return;
+      state.notes.splice(Number(idx), 1);
+      scheduleSync();
+    };
+
+    $("addFcBtn").onclick = () => {
+      const q = $("fcQ").value.trim();
+      const a = $("fcA").value.trim();
+      if (!q || !a) return;
+      state.flashcards.unshift({ q, a });
+      $("fcQ").value = "";
+      $("fcA").value = "";
+      scheduleSync();
+    };
+    $("fcList").onclick = (e) => {
+      const idx = e.target.dataset.delFc;
+      if (idx === undefined) return;
+      state.flashcards.splice(Number(idx), 1);
+      scheduleSync();
+    };
+
+    $("addPlanBtn").onclick = () => {
+      const task = $("planTask").value.trim();
+      if (!task) return;
+      state.planner.unshift({ task, done: false });
+      $("planTask").value = "";
+      scheduleSync();
+    };
+    $("planList").onchange = (e) => {
+      const idx = e.target.dataset.plan;
+      if (idx === undefined) return;
+      state.planner[Number(idx)].done = e.target.checked;
+      scheduleSync();
+    };
+    $("planList").onclick = (e) => {
+      const idx = e.target.dataset.delPlan;
+      if (idx === undefined) return;
+      state.planner.splice(Number(idx), 1);
+      scheduleSync();
+    };
+
+    $("addFocusBtn").onclick = () => { state.focus_mins += 15; scheduleSync(); showToast("+15 focus mins"); };
+    $("forceSyncBtn").onclick = () => pushCloudState(true);
+    $("saveKeyBtn").onclick = () => { state.gemini_key = $("geminiKeyInput").value.trim(); saveLocalState(); showToast("API key saved locally"); };
+    $("exportJsonBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "edumate-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
